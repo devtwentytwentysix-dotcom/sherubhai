@@ -74,3 +74,12 @@
 .cg-card .btn{position:relative;margin:0 0 24px 24px;font-size:30px;padding:20px 34px 15px;cursor:pointer;border:3px solid #fff}
 @media (max-width:640px){.cg-card .btn{font-size:22px;padding:13px 22px 10px;margin:0 0 12px 12px}}
 @media (max-height:480px) and (min-width:641px){.cg-job{left:118px;transform:none;text-align:left;max-width:31vw;padding:7px 12px 4px}.cg-job b{font-size:17px}}
+.cg-hint{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);font-size:21px;white-space:nowrap}
+.cg-lift{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1d2e;border:2px solid rgba(255,255,255,.75);border-radius:12px;padding:16px;text-align:center}
+.cg-lift[hidden]{display:none}
+.cg-lift b{display:block;font-size:22px;font-weight:500;margin-bottom:12px}
+.cg-lift div{display:grid;grid-template-columns:repeat(3,72px);gap:8px;max-height:60vh;overflow:auto}
+.cg-lift button{padding:14px 4px}
+.cg-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .15s}
+.cg.fading .cg-fade{opacity:1}
+@media (max-height:480px){.cg-lift div{grid-template-columns:repeat(5,64px)}.cg-lift b{margin-bottom:8px}.cg-lift button{padding:10px 4px}}
