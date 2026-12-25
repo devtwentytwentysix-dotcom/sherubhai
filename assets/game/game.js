@@ -651,7 +651,7 @@ function fade(fn) { if (me.lock) return; me.lock = 1; root.classList.add('fading
 function setIn(b, f, x, z, h) { if (!ins || ins.b !== b) { leave(); ins = { b: b, F: {}, f: f }; } ins.f = f; var q = loc(b, x, z); me.x = q[0]; me.z = q[1]; me.y = b.y + f * b.fh; me.vy = me.sp = 0; me.h = h; cam.yaw = h; cam.pitch = .16; cam.d = 1.5; floorsNow(); }
 function leave() { if (!ins) return; Object.keys(ins.F).forEach(function (k) { dropFloor(ins.F[k]); }); ins = null; ui.lift.hidden = true; }
 function goIn(b) { var p = planOf(b); setIn(b, 0, b.use === 'house' ? -.6 : 0, max(p.D - 3.3, b.use === 'house' ? -.4 : p.zc + .8), b.s > 0 ? PI : 0); beep(420, 240, .14, 'triangle'); toast(b.n + (b.nf > 1 ? ', ' + b.nf + ' floors' : '')); }
-function goOut() { var b = ins.b, h = b.s > 0 ? 0 : PI; leave(); me.x = b.x; me.z = b.z + b.s * (b.out + 1.1); me.y = ground(me.x, me.z, .3); me.vy = me.sp = 0; me.h = cam.yaw = h; cam.pitch = .2; beep(240, 420, .14, 'triangle'); }
+function goOut() { var b = ins.b, h = b.s > 0 ? 0 : PI; leave(); me.x = b.x; me.z = b.z + b.s * (b.out + 2.1); me.y = ground(me.x, me.z, .3); me.vy = me.sp = 0; me.h = h; cam.yaw = h + 1.2; cam.pitch = .12; cam.d = 4; beep(240, 420, .14, 'triangle'); }
 function goFloor(f) { var b = ins.b, p = planOf(b); setIn(b, f, p.lx + .97, p.zc + 1, PI / 2); beep(880, 880, .18); toast(f ? 'Floor ' + f : 'Ground floor'); }
 function goRoof(b) { leave(); me.x = b.x + b.w * .18; me.z = b.z + b.s * (b.d * .02 + 1.4); me.y = b.roof; me.vy = me.sp = 0; me.h = cam.yaw = b.s > 0 ? 0 : PI; cam.pitch = .25; toast(b.n + ', roof'); }
 function liftMenu() {
