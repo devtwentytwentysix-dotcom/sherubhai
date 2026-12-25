@@ -85,3 +85,27 @@ html body[class] :is(h1,h2,h3,h4,strong,b,th,dd,dt,summary,button,a,span,p,td,li
 html body[class] :is(h1,h2,h3,h4,strong,b,th,summary,.facts dd,.code,.custom-logo-link,.dialer-screen,.dialer-keys button,.btn,.wp-block-button__link,.hp-buttons a,.hp-go a,.trailer button,.topnav .nav-cta a,.hp-tag):not(.cg,.cg *){font-weight:500}
 html body[class] :is(h1,h2,h3,h4) :is(a,strong,span):not(.cg *){font-weight:inherit}
 html body[class] :is(h1,h2):not(.cg *){letter-spacing:-.015em}
+
+/* header submenus */
+html body[class] .topnav .sub-btn{display:flex;align-items:center;gap:7px;margin:0;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:400 14.5px/1.2 var(--head);letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+html body[class] .topnav .sub-btn::after{content:"";width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+html body[class] .topnav .has-sub.open .sub-btn::after{margin-top:3px;transform:rotate(225deg)}
+html body[class] .topnav .current-parent>.sub-btn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+html body[class] .topnav .sub{display:none;margin:0;padding:0;list-style:none}
+html body[class] .topnav .has-sub.open>.sub{display:block}
+html body[class] .topnav .sub li{margin:0}
+@media (min-width:941px){
+	html body[class] .topnav .has-sub{position:relative}
+	html body[class] .topnav .has-sub.open>.sub-btn,html body[class] .topnav .sub-btn:hover{background:var(--raise);color:#fff}
+	html body[class] .topnav .sub{position:absolute;z-index:60;top:calc(100% + 8px);left:0;min-width:230px;padding:7px;background:var(--card);border:1px solid var(--edge);border-radius:12px;box-shadow:0 16px 36px rgba(0,0,0,.45)}
+	html body[class] .topnav #sub-help{left:auto;right:0}
+	html body[class] .topnav .sub::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+	html body[class] .topnav .sub li a{padding:10px 12px;font-size:15px}
+	html body[class] .topnav .sub li a:hover,html body[class] .topnav .sub li.current-menu-item>a{background:var(--raise);text-decoration:none}
+}
+@media (max-width:940px){
+	html body[class] .topnav .sub-btn{width:100%;justify-content:space-between;padding:13px 12px 13px 8px;font-size:16.5px}
+	html body[class] .topnav .sub{margin:0 0 6px;padding-left:16px;background:var(--card);border-radius:8px}
+	html body[class] .topnav .sub li a{font-size:16px;padding:12px 8px}
+}
+@media (min-width:941px) and (max-width:1080px){html body[class] .topnav .sub-btn{font-size:14px;padding-inline:8px}}

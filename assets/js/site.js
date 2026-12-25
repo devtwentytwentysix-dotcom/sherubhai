@@ -6,6 +6,51 @@
 		btn.textContent = open ? 'Close' : 'Menu';
 	});
 
+	/* header submenus: hover or click on a computer, tap to open on a phone */
+	var subs = nav ? [].slice.call(nav.querySelectorAll('.has-sub')) : [], wide = window.matchMedia('(min-width: 941px)');
+	function setSub(li, open) {
+		li.classList.toggle('open', open);
+		li.firstElementChild.setAttribute('aria-expanded', open);
+	}
+	function closeSubs(except) { subs.forEach(function (li) { if (li !== except) setSub(li, false); }); }
+	subs.forEach(function (li) {
+		var b = li.firstElementChild, hovered = false;
+		li.addEventListener('pointerenter', function (e) {
+			if (e.pointerType !== 'mouse' || !wide.matches) return;
+			hovered = true; closeSubs(li); setSub(li, true);
+		});
+		li.addEventListener('pointerleave', function (e) {
+			if (e.pointerType !== 'mouse' || !wide.matches) return;
+			hovered = false; setSub(li, false);
+		});
+		b.addEventListener('click', function (e) {
+			if (hovered && e.detail) return;
+			closeSubs(li); setSub(li, !li.classList.contains('open'));
+		});
+		li.addEventListener('focusout', function (e) {
+			if (wide.matches && e.relatedTarget && !li.contains(e.relatedTarget)) setSub(li, false);
+		});
+	});
+	function openCurrent() {
+		closeSubs();
+		subs.forEach(function (li) { if (!wide.matches && li.classList.contains('current-parent')) setSub(li, true); });
+	}
+	if (nav) {
+		openCurrent();
+		wide.addEventListener('change', openCurrent);
+		document.addEventListener('click', function (e) { if (wide.matches && !nav.contains(e.target)) closeSubs(); });
+		document.addEventListener('keydown', function (e) {
+			var li = e.key === 'Escape' && wide.matches && nav.querySelector('.has-sub.open');
+			if (li) { setSub(li, false); if (li.contains(document.activeElement)) li.firstElementChild.focus(); }
+		});
+		nav.addEventListener('click', function (e) {
+			var a = e.target.closest('a[href^="#"]');
+			if (!a) return;
+			closeSubs();
+			if (nav.classList.contains('open')) btn.click();
+		});
+	}
+
 	var toc = document.querySelector('.toc');
 	if (toc && window.matchMedia('(min-width: 720px)').matches) toc.open = true;
 
