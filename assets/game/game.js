@@ -313,18 +313,42 @@ function buildModels() {
 	MD.sky = s.done();
 }
 
-function loadModels() {
+/* The game starts with small models and a small face picture. Full detail follows while you play. */
+function url(f) { return HERE.replace(/game\.js.*/, f) + (HERE.split('?')[1] ? '?' + HERE.split('?')[1] : ''); }
+function get(f, tell) {
+	var pre = window.cgPre && window.cgPre[f]; if (pre) delete window.cgPre[f];
+	return (pre || fetch(url(f))).then(function (r) {
+		if (!r.ok) throw 0; if (!tell || !r.body) return r.arrayBuffer(); var all = +r.headers.get('content-length') || 0, got = 0, a = [], d = r.body.getReader();
+		return d.read().then(function next(q) { if (q.done) return new Blob(a).arrayBuffer(); a.push(q.value); got += q.value.length; if (all) tell(min(1, got / all)); return d.read().then(next); });
+	});
+}
+function models(f, tell) { return get(f, tell).then(function (b) { return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }); }
+function picture(f) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = url(f); }); }
+function loadModels(tell) {
 	if (!HERE || !window.DecompressionStream) return Promise.resolve();
-	return fetch(HERE.replace(/game\.js.*/, 'models.bin' + (HERE.split('?')[1] ? '?' + HERE.split('?')[1] : ''))).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = HERE.replace(/game\.js.*/, 'sheru.webp' + (HERE.split('?')[1] ? '?' + HERE.split('?')[1] : '')); }).then(function (im) { R3 = { raw: b, im: im }; }); }).catch(function () { R3 = null; });
+	return Promise.all([models('start.bin', tell), picture('sheru-s.webp')]).then(function (a) { R3 = { raw: a[0], im: a[1] }; }).catch(function () { R3 = null; });
+}
+function face(im) {
+	var tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); gl.activeTexture(gl.TEXTURE0); if (face.old) gl.deleteTexture(face.old); face.old = tx;
 }
 function unpack() {
-	if (!R3) return; var b = R3.raw, tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, R3.im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); gl.activeTexture(gl.TEXTURE0); R3 = {}; addModels(b);
-	/* the sport cars come in after the game has started */
-	fetch(HERE.replace(/game\.js.*/, 'cars.bin' + (HERE.split('?')[1] ? '?' + HERE.split('?')[1] : ''))).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(addModels).catch(function () {});
+	if (!R3) return; var b = R3.raw, im = R3.im; R3 = {}; face(im); addModels(b); function skip() {}
+	picture('sheru.webp').then(face).catch(skip).then(function () { return ['sheru.bin', 'city.bin', 'sport.bin'].reduce(function (q, f) { return q.then(function () { return models(f).then(addModels).catch(skip); }); }, Promise.resolve()); });
 }
+/* full detail when it is here, the small one until then */
+function part(k, end) { return R3[k + end] || R3[k + (end === '_w' ? '_wl' : '_l')]; }
+/* the packed format is written by artwork/game-models/pack.mjs */
 function addModels(b) {
-	var n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n;
-	Object.keys(H).forEach(function (k) { var e = H[k], va = gl.createVertexArray(), p = o + e.o; if (/^(lion|man|woman)/.test(k)) rejoin(b, p, e, k[0] === 'l'); gl.bindVertexArray(va); [[0, 3, gl.SHORT, true, 8], [1, 3, gl.BYTE, true, 4], [2, 4, gl.UNSIGNED_BYTE, false, 4], [3, 4, gl.UNSIGNED_BYTE, false, 4]].forEach(function (a) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(b, p, e.v * a[4]), gl.STATIC_DRAW); gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], a[2], a[3], a[4], 0); p += e.v * a[4]; }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(b, p, e.i * e.w), gl.STATIC_DRAW); R3[k] = { va: va, i: e.i, s: e.s, t: e.w === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT }; }); gl.bindVertexArray(null);
+	var n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
+	Object.keys(H).forEach(function (k) {
+		var e = H[k], v = e.v, src = new Uint8Array(b, 4 + n + e.o), at = 0, buf = new ArrayBuffer(v * 20), P = new Int16Array(buf, 0, v * 4), B = new Uint8Array(buf, v * 8), ix = new (e.w === 2 ? Uint16Array : Uint32Array)(e.i), c, i, q, z, top = 0;
+		for (c = 0; c < 4; c++, at += 2 * v) for (q = i = 0; i < v; i++) { z = src[at + i] | src[at + v + i] << 8; q += z & 1 ? -(z + 1 >> 1) : z >> 1; P[i * 4 + c] = q; }
+		for (c = 0; c < 12; c++, at += v) for (q = i = 0; i < v; i++) { z = src[at + i]; q += z & 1 ? -(z + 1 >> 1) : z >> 1; B[((c >> 2) * v + i) * 4 + (c & 3)] = q; }
+		for (i = 0; i < e.i; i++) { z = src[at + i] | src[at + e.i + i] << 8 | (e.n > 2 ? src[at + 2 * e.i + i] << 16 : 0); ix[i] = top - z; if (!z) top++; }
+		if (/^(lion|man|woman)/.test(k)) rejoin(buf, 0, e, k[0] === 'l'); var va = gl.createVertexArray(), p = 0; gl.bindVertexArray(va);
+		[[0, 3, gl.SHORT, true, 8], [1, 3, gl.BYTE, true, 4], [2, 4, gl.UNSIGNED_BYTE, false, 4], [3, 4, gl.UNSIGNED_BYTE, false, 4]].forEach(function (a) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, p, v * a[4]), gl.STATIC_DRAW); gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], a[2], a[3], a[4], 0); p += v * a[4]; });
+		gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); R3[k] = { va: va, i: e.i, s: e.s, t: e.w === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT };
+	}); gl.bindVertexArray(null);
 }
 /* ---------- state ---------- */
 var parked = [], S, me, car, own, traffic, cops, peds, cash, floats, job, cam, keys = {}, joy = { x: 0, y: 0 }, touch = {}, t0 = 0, time = 0, cheat = {}, save = { cash: 0, best: 0, jobs: 0, cars: ['gold'] };
@@ -784,13 +808,13 @@ function rejoin(b, p, e, lion) {
 }
 function drawPerson(u, md, x, y, z, h, A, far) {
 	var ph = A.ph * 2 * PI, amp = A.mv * (.4 + .4 * A.run), tilt = 0, dance = A.dn > .5 ? A.dk : 0;
-	if (R3) { var sc = md.m === 'lion' ? 1 : md.m === 'man' ? .96 : .90; tint(u, md.t1, md.t2, md.t3); put(u, R3[md.m + (far ? '_l' : '')], TR(x, y, z, h, sc), pose(A, md.m)); return; }
+	if (R3) { var sc = md.m === 'lion' ? 1 : md.m === 'man' ? .96 : .90; tint(u, md.t1, md.t2, md.t3); put(u, part(md.m, far ? '_l' : ''), TR(x, y, z, h, sc), pose(A, md.m)); return; }
 	var b = mul(TR(x, y, z, h), RX(tilt || 0)), a = sin(ph) * amp, la = a, ra = -a, sway = 0; if (dance) { var q = time * 7; la = -2.2 + sin(q) * .7; ra = dance > 1 ? .5 * sin(q * 2) : -2.2 - sin(q) * .7; a = sin(q) * .45; sway = sin(q) * .16; b = mul(TR(x, y + abs(sin(q)) * .1, z, h + (dance > 1 ? time * 3 : sin(q / 2) * .5)), RZ(sway)); }
 	put(u, md.torso, b); [[-1, la], [1, ra]].forEach(function (e) { put(u, md.arm, mul(mul(b, TR(e[0] * md.sh, md.sy, 0)), mul(RZ(e[0] * .07), RX(e[1])))); put(u, md.leg, mul(mul(b, TR(e[0] * md.hip, md.hy, 0)), RX(-e[1] * (dance ? .2 : 1)))); });
 }
 function drawCar(u, c, full, sh) {
 	var b0 = TR(c.x, c.y, c.z, c.h, c.sc), b = b0, md = c.md, roll = c.roll || 0, st = full ? c.de : (c.st || 0) * -.4; if (full) b = mul(b0, mul(TR(0, .012 * clamp(abs(c.al) / 15, 0, 1), 0), mul(RX(clamp(c.ax * -.0034, -.056, .045)), RZ(clamp(c.al * -.0042, -.075, .075) * (KIND[md.kind].tall || 1)))));
-	if (R3) { var kd = R3[md.kind] ? md.kind : KIND[md.kind].base, K = KIND[kd], wh = K.wh || kd, ws = K.wh ? K.r / K.wr : 1, far = sh || low && !full || hyp(c.x - cam.x, c.z - cam.z) > 34; tint(u, md.tint); put(u, R3[kd + (far ? '_l' : '')], b); if (md.police) put(u, MD.bar, b); if (hyp(c.x - cam.x, c.z - cam.z) > 130) return; [-1, 1].forEach(function (e) { K.wz.forEach(function (z, i) { put(u, R3[wh + (far ? K.wh ? '_l' : '_wl' : K.wh ? '' : '_w')], mul(b0, mul(TR(e * K.x, K.r, z, (i ? 0 : st) + (e < 0 ? PI : 0), ws), RX(e * (full ? i ? c.rr : c.rf : roll))))); }); }); return; }
+	if (R3) { var kd = R3[md.kind + '_l'] ? md.kind : KIND[md.kind].base, K = KIND[kd], wh = K.wh || kd, ws = K.wh ? K.r / K.wr : 1, far = sh || low && !full || hyp(c.x - cam.x, c.z - cam.z) > 34; tint(u, md.tint); put(u, part(kd, far ? '_l' : ''), b); if (md.police) put(u, MD.bar, b); if (hyp(c.x - cam.x, c.z - cam.z) > 130) return; [-1, 1].forEach(function (e) { K.wz.forEach(function (z, i) { put(u, part(wh, far ? K.wh ? '_l' : '_wl' : K.wh ? '' : '_w'), mul(b0, mul(TR(e * K.x, K.r, z, (i ? 0 : st) + (e < 0 ? PI : 0), ws), RX(e * (full ? i ? c.rr : c.rf : roll))))); }); }); return; }
 	put(u, md.body, b); var s2 = st; if (full) roll = c.rr; [[-.93, 1.42], [.93, 1.42], [-.93, -1.38], [.93, -1.38]].forEach(function (w) { put(u, md.wheel, mul(b, mul(TR(w[0], md.r, w[1], w[1] > 0 ? s2 : 0), RX(roll)))); });
 }
 /* is a round thing of this size inside the left and right edges of the picture? */
@@ -882,7 +906,7 @@ function ku(e) { keys[e.code] = 0; }
 function stop() { running = false; store(); if (AC) AC.suspend(); root.hidden = true; document.documentElement.classList.remove('cg-open'); if (document.fullscreenElement) document.exitFullscreen(); if (back) back.focus(); }
 var back;
 window.sheruCity = function (btn) {
-	back = btn; sound(); if (!root && R3 === null && !loadModels.d) { loadModels.d = 1; btn.textContent = 'Loading'; btn.disabled = true; loadModels().then(function () { btn.disabled = false; btn.textContent = 'Play now'; try { window.sheruCity(btn); } catch (e) { btn.textContent = 'This browser cannot run the game'; } }); return; } if (!root) { try { build(); } catch (e) { if (root) root.remove(); root = null; throw e; } window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', function () { keys = {}; rest(true); }); ['focus', 'pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { rest(false); }, true); }); start(); mode(); if (location.hash === '#cgtest') window.__cg = { get s() { return { me: me, own: own, S: S, job: job, save: save, cops: cops, traffic: traffic, low: low, scale: scale, r3: !!R3, parked: parked, fx: FX, slow: slow, cam: cam, cash: cash.length, cheat: cheat }; }, step: function (n, f) { for (var i = 0; i < n; i++) update(1 / 60); if (!f) draw(); }, code: code, call: call, enter: enterExit, keys: function (k, v) { keys[k] = v; }, go: function (x, z, yaw) { me.x = x; me.z = z; me.y = 1; cam.yaw = yaw; if (ins) leave(); if (car) { car.x = x; car.z = z; car.h = yaw; car.v = car.vx = car.vz = car.w = 0; } }, places: places, builds: builds, goIn: goIn, goOut: goOut, goFloor: goFloor, goRoof: goRoof, spot: spot, get ins() { return ins; }, plan: planOf, fps: loop }; }
+	back = btn; sound(); if (!root && R3 === null && !loadModels.d) { loadModels.d = 1; btn.textContent = 'Loading'; btn.disabled = true; loadModels(function (q) { btn.textContent = 'Loading ' + M.round(q * 100) + '%'; }).then(function () { btn.disabled = false; btn.textContent = 'Play now'; try { window.sheruCity(btn); } catch (e) { btn.textContent = 'This browser cannot run the game'; } }); return; } if (!root) { try { build(); } catch (e) { if (root) root.remove(); root = null; throw e; } window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', function () { keys = {}; rest(true); }); ['focus', 'pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { rest(false); }, true); }); start(); mode(); if (location.hash === '#cgtest') window.__cg = { get s() { return { me: me, own: own, S: S, job: job, save: save, cops: cops, traffic: traffic, low: low, scale: scale, r3: !!R3, have: R3 && Object.keys(R3), parked: parked, fx: FX, slow: slow, cam: cam, cash: cash.length, cheat: cheat }; }, step: function (n, f) { for (var i = 0; i < n; i++) update(1 / 60); if (!f) draw(); }, code: code, call: call, enter: enterExit, keys: function (k, v) { keys[k] = v; }, go: function (x, z, yaw) { me.x = x; me.z = z; me.y = 1; cam.yaw = yaw; if (ins) leave(); if (car) { car.x = x; car.z = z; car.h = yaw; car.v = car.vx = car.vz = car.w = 0; } }, places: places, builds: builds, goIn: goIn, goOut: goOut, goFloor: goFloor, goRoof: goRoof, spot: spot, get ins() { return ins; }, plan: planOf, fps: loop }; }
 	root.hidden = false; document.documentElement.classList.add('cg-open'); running = true; paused = away = false; ui.phone.hidden = true; last = performance.now(); sound(); root.focus(); if (root.requestFullscreen && matchMedia('(pointer: coarse)').matches) root.requestFullscreen().catch(function () {}); toast('Get in the gold car and follow the red dot', true); requestAnimationFrame(loop);
 };
 })();
