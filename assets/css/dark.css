@@ -1,0 +1,87 @@
+/* Dark grey theme for the whole site. Loaded last, after style.css, header-footer.css and home.css.
+   Label red stays for button fills; --hot is the lighter red for text on grey. */
+html:root{color-scheme:dark;--page:#1c1d20;--card:#26272b;--raise:#33353a;--edge:#3b3d43;--ink:#ececee;--line:#3b3d43;--tint:#26272b;--mute:#a9acb4;--blue:#93b6ff;--hot:#ff8278}
+html body{background:var(--page)}
+html a:hover{color:var(--hot)}
+html .skip:focus{background:var(--card)}
+html .btn:hover,html .wp-block-button__link:hover{background:#fff;color:#1c1d20}
+
+/* header and footer */
+html body[class] .strip{background:#141517;color:#d9dade}
+html body[class] .strip a{color:#d9dade}
+html body[class] .strip a:hover{color:var(--yellow)}
+html body[class] .masthead{background:#232427;border-color:var(--edge)}
+html body[class] .custom-logo-link{color:var(--ink)}
+html body[class] .topnav li a:hover,html body[class] .topnav .current-menu-item>a{background:var(--raise);color:#fff}
+html body[class] .topnav li.nav-cta a{background:var(--red);color:#fff}
+html body[class] .topnav li.nav-cta a:hover{background:#fff;color:#1c1d20}
+html .search-form input,html body[class] .search-form input{background:var(--page);color:var(--ink);border-color:#6d7079}
+html .search-form input::placeholder{color:var(--mute);opacity:1}
+html .search-form button,html body[class] .search-form button{background:var(--raise);border-color:#6d7079;color:#fff}
+html .search-form button:hover{background:#fff;color:#1c1d20}
+html body[class] .menu-btn{border-color:#6d7079;color:var(--ink)}
+html body[class] .foot{background:#151618;color:var(--mute);border-color:var(--edge)}
+html body[class] .foot h2,html body[class] .copy{color:var(--mute)}
+html body[class] .foot a{color:var(--ink)}
+html body[class] .foot a:hover{color:var(--hot)}
+
+/* dialer */
+html .dialer-phone,html .hp .dialer-phone{background:#111214;border:1px solid var(--edge)}
+html .dialer-screen{background:var(--card);color:#fff}
+html .dialer-keys button{background:var(--raise);color:#fff}
+html .dialer-keys .soft{background:#4a4d55;color:#fff}
+html .dialer-keys button:hover{background:var(--yellow);color:#1c1d20}
+html .dialer-keys button:active{background:var(--red);color:#fff}
+html .dialer-result,html .hp .dialer-result{background:var(--card);border:1px solid var(--edge)}
+html .dialer-picks button,html .hp .dialer-picks button{background:var(--card);color:var(--ink);border:1px solid #6d7079}
+html .dialer-picks button:hover{background:#fff;color:#1c1d20}
+
+/* guide pages */
+html .dialer-result strong,html .code,html .wp-block-details[open] summary,html .guide-card h3 a:hover,html .side li a:hover,html .side .current-menu-item a,html .related-row a:hover{color:var(--hot)}
+html .facts,html .prose .sources,html table thead th,html .side{border-color:#6d7079}
+html .prose .short{background:#34301f;color:#f6efd8;box-shadow:inset 4px 0 var(--yellow)}
+html .prose .short a{color:var(--yellow)}
+html .prose .note{border:1px solid #56698f}
+html .copy-btn{background:transparent;border-color:var(--blue)}
+html .copy-btn:hover{background:var(--blue);color:#1c1d20}
+html .trailer,html .hp .trailer{background:#111214;border:1px solid var(--edge)}
+html .side .widget:first-child{border:1px solid var(--edge);background:var(--card)}
+html .cg-card{border:1px solid var(--edge)}
+html .cg-card .btn:hover{border-color:#1c1d20}
+
+/* home */
+html .hp{--edge:#3b3d43;--soft:#a9acb4;--dark:#ececee}
+html .hp-icon{background:var(--card)}
+html .hp-box{background:var(--card)}
+html .hp-apps>.wp-block-group,html .hp-posts>.wp-block-group,html .hp-promo{background:var(--card)}
+html .hp-copy>p{color:#c9cbd1}
+html .hp-buttons .btn,html .hp-buttons a{color:#1c1d20}
+html .hp-buttons p:not(:has(.btn)) a{background:var(--card);color:var(--ink);border-color:#6d7079}
+html .hp-ticks li::before{background:#33415f}
+html .hp-promo .hp-tag{color:#5fd39b}
+html .hp-go a:hover{background:#fff;color:#1c1d20}
+@media (max-width:940px){html body[class] .topnav li a{border-color:var(--edge)}}
+
+/* Main buttons: one green style everywhere, from the user's "Install" sample. Change --cta to recolour them all. */
+html:root{--cta:#4a9b78;--cta-hover:#5bb08b;--cta-ink:#1c1d20}
+html body[class] .btn,html body[class] .wp-block-button__link,html body[class] .topnav li.nav-cta a,html body[class] .hp-buttons a,html body[class] .hp-buttons p:not(:has(.btn)) a,html body[class] .hp-go a,html body[class] .trailer button{background:var(--cta);color:var(--cta-ink);border:0;border-radius:8px;font-weight:500;letter-spacing:0}
+html body[class] .btn:hover,html body[class] .wp-block-button__link:hover,html body[class] .topnav li.nav-cta a:hover,html body[class] .hp-buttons a:hover,html body[class] .hp-buttons p:not(:has(.btn)) a:hover,html body[class] .hp-go a:hover,html body[class] .trailer button:hover{background:var(--cta-hover)!important;color:var(--cta-ink)!important}
+html body[class] .trailer .tri{border-left-color:var(--cta-ink)}
+
+/* Home picture: fills its box, large, slightly rounded (user's request) */
+html body[class] .hp .hp-app{grid-template-columns:190px minmax(0,1fr);gap:28px}
+html body[class] .hp .hp-icon{padding:0;border:0;border-radius:14px;overflow:hidden;background:none}
+html body[class] .hp .hp-icon img{border-radius:0;width:100%;height:auto;display:block}
+@media (max-width:640px){
+	html body[class] .hp .hp-app{grid-template-columns:112px minmax(0,1fr);gap:16px}
+	html body[class] .hp .hp-icon{border-radius:12px}
+}
+
+/* Top menu: current page and hover get a simple underline, no box (user's request) */
+html body[class] .topnav li:not(.nav-cta) a:hover,html body[class] .topnav li.current-menu-item:not(.nav-cta)>a{background:none;color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+
+/* Light type (user's request: not too much font weight). Nothing on the pages is heavier than 500; the game overlay .cg keeps its own. */
+html body[class] :is(h1,h2,h3,h4,strong,b,th,dd,dt,summary,button,a,span,p,td,li,small,label,.dialer-screen,.dialer-result,.code):not(.cg,.cg *){font-weight:400}
+html body[class] :is(h1,h2,h3,h4,strong,b,th,summary,.facts dd,.code,.custom-logo-link,.dialer-screen,.dialer-keys button,.btn,.wp-block-button__link,.hp-buttons a,.hp-go a,.trailer button,.topnav .nav-cta a,.hp-tag):not(.cg,.cg *){font-weight:500}
+html body[class] :is(h1,h2,h3,h4) :is(a,strong,span):not(.cg *){font-weight:inherit}
+html body[class] :is(h1,h2):not(.cg *){letter-spacing:-.015em}

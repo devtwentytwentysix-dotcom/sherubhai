@@ -1,0 +1,16 @@
+/* All content tables: one card style. Colours come from the theme variables. */
+html body[class] :is(.table-wrap,figure.wp-block-table){border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);overflow-x:auto;margin:20px 0 26px}
+html body[class] :is(.table-wrap,figure.wp-block-table) table{margin:0;border:0;border-collapse:collapse;width:100%;font-size:16px;line-height:1.5}
+html body[class] :is(.table-wrap,figure.wp-block-table) :is(th,td){border:0;border-bottom:1px solid var(--line);padding:13px 18px;text-align:left;vertical-align:top}
+html body[class] :is(.table-wrap,figure.wp-block-table) thead th{background:var(--raise,#f3f4f7);color:var(--ink);font-size:14.5px;font-weight:600;line-height:1.35;padding-block:11px;border-bottom:0;white-space:nowrap}
+html body[class] :is(.table-wrap,figure.wp-block-table) tbody tr:last-child td{border-bottom:0}
+html body[class] :is(.table-wrap,figure.wp-block-table) tbody td:first-child{font-weight:500}
+html body[class] :is(.table-wrap,figure.wp-block-table) tbody tr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+html body[class] figure.updates-table td:first-child{white-space:nowrap}
+@media (min-width:641px){html body[class] figure.updates-table td:nth-child(2){white-space:nowrap}}
+@media (max-width:640px){
+	html body[class] :is(.table-wrap,figure.wp-block-table) table{font-size:14.5px;line-height:1.45}
+	html body[class] :is(.table-wrap,figure.wp-block-table) :is(th,td){padding:11px 8px}
+	html body[class] :is(.table-wrap,figure.wp-block-table) :is(th,td):first-child{padding-left:12px}
+	html body[class] :is(.table-wrap,figure.wp-block-table) thead th{white-space:normal;font-size:13.5px}
+}
